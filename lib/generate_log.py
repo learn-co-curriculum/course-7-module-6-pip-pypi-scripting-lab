@@ -13,30 +13,29 @@ def fetch_data(url="https://jsonplaceholder.typicode.com/posts/1"):
         return {}
 
 
-def write_log(entries):
-    """Write log entries to a date-stamped text file."""
+def generate_log(log_data):
+    """Write a list of log entries to a date-stamped text file and return the filename."""
+    if not isinstance(log_data, list):
+        raise ValueError("log_data must be a list of log entries")
+
     filename = f"log_{datetime.now().strftime('%Y%m%d')}.txt"
     with open(filename, "w", encoding="utf-8") as file:
-        for entry in entries:
+        for entry in log_data:
             file.write(f"{entry}\n")
+
+    print(f"Log written to {filename}")
     return filename
 
 
-def main():
+if __name__ == "__main__":
     post = fetch_data()
     post_title = post.get("title", "No title found")
     print("Fetched Post Title:", post_title)
 
-    log_data = [
+    entries = [
         "User logged in",
         "User updated profile",
         f"Fetched API Post: {post_title}",
         "Report exported",
     ]
-
-    output_file = write_log(log_data)
-    print(f"Log written to {output_file}")
-
-
-if __name__ == "__main__":
-    main()
+    generate_log(entries)
