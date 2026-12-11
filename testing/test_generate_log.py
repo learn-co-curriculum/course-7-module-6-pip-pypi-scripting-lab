@@ -1,33 +1,45 @@
-
+import os
+import pytest
 from datetime import datetime
+from lib.generate_log import generate_log
 
 
-def generate_log(data):
-    """Generate a timestamped log file from a list of entries."""
-
-    # Validate input
-    if not isinstance(data, list):
-        raise ValueError("Input must be a list")
-
-    # Generate filename using today's date
-    filename = f"log_{datetime.now().strftime('%Y%m%d')}.txt"
-
-    # Write entries to the file
-    with open(filename, "w") as file:
-        for entry in data:
-            file.write(f"{entry}\n")
-
-    # Print confirmation
-    print(f"Log written to {filename}")
-
-    return filename
+@pytest.fixture
+def log_data():
+    return ["Entry one", "Entry two", "Entry three"]
 
 
-if __name__ == "__main__":
-    log_data = [
-        "User logged in",
-        "User updated profile",
-        "Report exported"
-    ]
+@pytest.fixture
+def generated_file(log_data):
+    filename = generate_log(log_data)
+    yield filename
+    if os.path.exists(filename):
+        os.remove(filename)
 
-    generate_log(log_data)
+
+def test_log_file_created(generated_file):
+    assert os.path.exists(generated_file)
+
+
+def test_log_file_name_format(generated_file):
+    today = datetime.now().strftime("%Y%m%d")
+    assert generated_file == f"log_{today}.txt"
+
+
+def test_log_file_content_matches_input(generated_file, log_data):
+    with open(generated_file, "r") as file:
+        lines = [line.strip() for line in file.readlines()]
+    assert lines == log_data
+
+
+def test_generate_log_raises_error_on_invalid_input():
+    with pytest.raises(ValueError):
+        generate_log("This should be a list")
+
+
+def test_empty_log_list_creates_empty_file():
+    filename = generate_log([])
+    with open(filename, "r") as file:
+        content = file.read()
+    assert content == ""
+    os.remove(filename)
