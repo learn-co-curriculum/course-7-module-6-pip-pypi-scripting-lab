@@ -1,19 +1,39 @@
 from datetime import datetime
-import os
+
 
 def generate_log(data):
-    # TODO: Implement log generation logic
+    """Write each entry in data to a dated log file."""
+    # Step 1: only accept a list
+    if not isinstance(data, list):
+        raise ValueError("data must be a list")
 
-    # STEP 1: Validate input
-    # Hint: Check if data is a list
+    # Step 2: build today's filename, e.g. log_20261214.txt
+    filename = f"log_{datetime.now().strftime('%Y%m%d')}.txt"
 
-    # STEP 2: Generate a filename with today's date (e.g., "log_20250408.txt")
-    # Hint: Use datetime.now().strftime("%Y%m%d")
+    # Step 3: write one entry per line
+    with open(filename, "w") as file:
+        for entry in data:
+            file.write(f"{entry}\n")
 
-    # STEP 3: Write the log entries to a file using File I/O
-    # Use a with open() block and write each line from the data list
-    # Example: file.write(f"{entry}\n")
+    # Step 4: confirm, and return the name (the tests need it)
+    print(f"Log written to {filename}")
+    return filename
 
-    # STEP 4: Print a confirmation message with the filename
 
-    pass
+def fetch_data():
+    """Fetch a sample post from a public API."""
+    import requests
+
+    response = requests.get(
+        "https://jsonplaceholder.typicode.com/posts/1", timeout=10
+    )
+    if response.status_code == 200:
+        return response.json()
+    return {}
+
+
+if __name__ == "__main__":
+    post = fetch_data()
+    title = post.get("title", "No title found")
+    print("Fetched Post Title:", title)
+    generate_log(["User logged in", "User updated profile", title])

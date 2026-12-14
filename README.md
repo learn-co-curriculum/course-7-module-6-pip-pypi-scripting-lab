@@ -146,3 +146,13 @@ After completing this lab, you will:
 ✅ Structure projects for portability and collaboration
 
 These scripting and packaging skills are essential for building automation tools and working in modern Python development workflows.
+
+## Usage
+
+1. `python3 -m venv venv`
+2. `source venv/bin/activate`
+3. `pip install -r requirements.txt`
+4. `python lib/generate_log.py`
+5. `pytest`
+
+The script fetches a post title from a public API and writes a dated log file.
