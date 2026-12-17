@@ -1,148 +1,91 @@
+# Automating Python Projects with Pip, PyPi & Scripting
 
-# Module Lab: Automating Python Projects with Pip, PyPi & Scripting
+## Project Overview
 
-## Learning Goals
+This project demonstrates Python automation using external packages, file handling, and reusable scripts.
 
-- Automate Python tasks using command-line scripts.
-- Use pip to install and manage external packages.
-- Write modular Python scripts with clean entry points.
-- Track dependencies using a requirements.txt file.
-- Generate structured outputs using file I/O techniques.
+The project:
+- Generates a dated log file.
+- Fetches external data using the requests package.
+- Saves fetched data to a JSON file.
+- Tracks Python dependencies in requirements.txt.
 
-## Introduction
+## Project Structure
 
-In this lab, you will build a **Python automation tool** that uses pip-installed packages and scriptable logic to automate a real-world task. Your script will:
+- fetch_data.py
+- lib/generate_log.py
+- requirements.txt
+- testing/test_generate_log.py
+- pytest.ini
+- README.md
 
-- Use pip to install third-party packages (e.g., `requests`).
-- Fetch or process external data.
-- Write structured output to a local file.
-- Track all dependencies in `requirements.txt` for reproducibility.
+## Requirements
 
-This lab emphasizes automation, scripting practices, and environment management using the standard Python ecosystem.
+- Python 3
+- pip
+- Internet connection for the API script
 
-## Setup Instructions
+## Setup
 
-### Fork and Clone the Repository
-
-1. Go to the provided GitHub repository link.
-2. Fork the repository to your GitHub account.
-3. Clone the forked repository to your local machine using:
-
-```bash
-git clone <repo-url>
-cd module-lab-pip-pypi-scripting
-```
-
-### Install Python and pip
-
-Ensure Python and pip are installed:
+Create and activate a virtual environment:
 
 ```bash
-python --version
-pip --version
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-Optionally, create a virtual environment:
+Install dependencies:
 
 ```bash
-python -m venv venv
-source venv/bin/activate  # macOS/Linux
-venv\Scripts\activate   # Windows
+python -m pip install -r requirements.txt
 ```
 
-Install any required dependencies:
+## Generate a Log File
+
+Run:
 
 ```bash
-pip install -r requirements.txt
+python lib/generate_log.py
 ```
 
-## Tasks
+The script creates a dated log file and prints a confirmation message.
 
-### Task 1: Define the Problem
+The reusable generate_log(data) function accepts a list and raises a ValueError for invalid input.
 
-Your goal is to create a **Python script** that automates a small task:
+## Fetch External Data
 
-- Uses one or more pip-installed packages (e.g., `requests`, `pandas`, `rich`)
-- Outputs data to a `.txt` or `.csv` file using File I/O
-- Logs or prints messages to confirm behavior
-- Is executable from the command line
-- Records dependencies in `requirements.txt`
-
----
-
-### Task 2: Determine the Design
-
-You will implement a script with the following design principles:
-
-- Use `pip` to install packages
-- Import modules inside a Python script
-- Wrap logic in `if __name__ == "__main__"` to support reusability
-- Structure output files with filenames that include timestamps
-- Track dependencies using `pip freeze > requirements.txt`
-
----
-
-### Task 3: Develop and Run Your Script
-
-#### Step 1: Create a script called `generate_log.py`
-
-```python
-from datetime import datetime
-
-log_data = ["User logged in", "User updated profile", "Report exported"]
-filename = f"log_{datetime.now().strftime('%Y%m%d')}.txt"
-
-with open(filename, "w") as file:
-    for entry in log_data:
-        file.write(f"{entry}\n")
-
-print(f"Log written to {filename}")
-```
-
-#### Step 2: Add an API integration using `requests`
-
-```python
-import requests
-
-def fetch_data():
-    response = requests.get("https://jsonplaceholder.typicode.com/posts/1")
-    if response.status_code == 200:
-        return response.json()
-    return {}
-
-if __name__ == "__main__":
-    post = fetch_data()
-    print("Fetched Post Title:", post.get("title", "No title found"))
-```
-
-#### Step 3: Track your dependencies
-
-After installing any packages with `pip install ...`, run:
+Run:
 
 ```bash
-pip freeze > requirements.txt
+python fetch_data.py
 ```
 
----
+The script fetches a sample post from JSONPlaceholder using requests and saves the response in fetched_data.json.
 
-## Best Practices
+## Run Tests
 
-- Use clear function names (`fetch_data`, `write_log`) for clarity.
-- Always check file write success with print or logging statements.
-- Avoid hardcoding data—use variables and functions where appropriate.
-- Use virtual environments to isolate dependencies.
-- Wrap script logic in `if __name__ == "__main__"` for script reusability.
+```bash
+python -m pytest -v
+```
 
----
+The tests check file creation, filename format, file contents, invalid input, and empty-list behavior.
 
-## Conclusion
+## Dependency Management
 
-After completing this lab, you will:
+Dependencies are recorded in requirements.txt.
 
-✅ Automate tasks with Python scripting  
-✅ Use external packages from PyPi with pip  
-✅ Track project dependencies with `requirements.txt`  
-✅ Generate structured output files from your script  
-✅ Structure projects for portability and collaboration
+To update the dependency list:
 
-These scripting and packaging skills are essential for building automation tools and working in modern Python development workflows.
+```bash
+python -m pip freeze > requirements.txt
+```
+
+## Learning Outcomes
+
+- Installing and managing packages with pip.
+- Creating and using virtual environments.
+- Writing reusable Python functions.
+- Working with files.
+- Fetching external data using requests.
+- Running automated tests with pytest.
+- Tracking dependencies for reproducibility.
