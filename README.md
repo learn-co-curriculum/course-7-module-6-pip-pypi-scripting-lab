@@ -3,7 +3,7 @@
 
 This project contains two modular command-line automation examples:
 
-- `lib/generate_log.py` fetches a JSON record from a public API, checks its HTTP status, and writes the result to a dated text log.
+- `generate_log.py` is the repository-root script/import entry point; its implementation in `lib/generate_log.py` fetches a JSON record from a public API, checks its HTTP status, and writes a dated text log.
 - `automation_tool.py` is an object-oriented task CLI with `add-task` and `complete-task` actions. Task data is stored in a JSON file.
 
 Both scripts avoid interactive prompts, use the current working directory by default, and include import-safe `if __name__ == "__main__"` entry points.
@@ -41,16 +41,16 @@ pip freeze > requirements.txt
 Run the API-to-file automation from the repository root:
 
 ```bash
-python lib/generate_log.py
+python generate_log.py
 ```
 
 It fetches `https://jsonplaceholder.typicode.com/posts/1`, verifies that the response status is HTTP 200, and writes the response fields and status to `log_YYYYMMDD.txt` in the current directory. A failed request or unexpected response is reported in the terminal and returns a non-zero exit status. The API endpoint and output directory can be changed without editing the script:
 
 ```bash
-python lib/generate_log.py --url https://jsonplaceholder.typicode.com/posts/2 --output-dir output
+python generate_log.py --url https://jsonplaceholder.typicode.com/posts/2 --output-dir output
 ```
 
-The reusable `generate_log(data)` function also accepts a list of strings, validates it, writes one line per entry to the dated file, and returns the output path.
+The reusable `generate_log(data)` function is importable from either `generate_log` or `lib.generate_log`. It accepts a list of strings, validates it, writes one line per entry to the dated file in the current working directory, and returns the output path.
 
 ## Manage tasks from the terminal
 
