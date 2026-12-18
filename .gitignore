@@ -1,0 +1,4 @@
+venv/
+log_*.txt
+--pycashe--/
+*.pyc
