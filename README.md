@@ -1,148 +1,121 @@
 
-# Module Lab: Automating Python Projects with Pip, PyPi & Scripting
+# Automating Python Projects with Pip, PyPi & Scripting
 
-## Learning Goals
+This project contains two modular command-line automation examples:
 
-- Automate Python tasks using command-line scripts.
-- Use pip to install and manage external packages.
-- Write modular Python scripts with clean entry points.
-- Track dependencies using a requirements.txt file.
-- Generate structured outputs using file I/O techniques.
+- `lib/generate_log.py` fetches a JSON record from a public API, checks its HTTP status, and writes the result to a dated text log.
+- `automation_tool.py` is an object-oriented task CLI with `add-task` and `complete-task` actions. Task data is stored in a JSON file.
 
-## Introduction
+Both scripts avoid interactive prompts, use the current working directory by default, and include import-safe `if __name__ == "__main__"` entry points.
 
-In this lab, you will build a **Python automation tool** that uses pip-installed packages and scriptable logic to automate a real-world task. Your script will:
+## Requirements and virtual environment
 
-- Use pip to install third-party packages (e.g., `requests`).
-- Fetch or process external data.
-- Write structured output to a local file.
-- Track all dependencies in `requirements.txt` for reproducibility.
-
-This lab emphasizes automation, scripting practices, and environment management using the standard Python ecosystem.
-
-## Setup Instructions
-
-### Fork and Clone the Repository
-
-1. Go to the provided GitHub repository link.
-2. Fork the repository to your GitHub account.
-3. Clone the forked repository to your local machine using:
+Use Python 3.10 or later. From the repository root, create and activate a virtual environment:
 
 ```bash
-git clone <repo-url>
-cd module-lab-pip-pypi-scripting
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-### Install Python and pip
+On Windows PowerShell, activate it with:
 
-Ensure Python and pip are installed:
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install the pinned dependencies (`requests` for the public API and `pytest` for tests):
 
 ```bash
-python --version
-pip --version
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-Optionally, create a virtual environment:
-
-```bash
-python -m venv venv
-source venv/bin/activate  # macOS/Linux
-venv\Scripts\activate   # Windows
-```
-
-Install any required dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-## Tasks
-
-### Task 1: Define the Problem
-
-Your goal is to create a **Python script** that automates a small task:
-
-- Uses one or more pip-installed packages (e.g., `requests`, `pandas`, `rich`)
-- Outputs data to a `.txt` or `.csv` file using File I/O
-- Logs or prints messages to confirm behavior
-- Is executable from the command line
-- Records dependencies in `requirements.txt`
-
----
-
-### Task 2: Determine the Design
-
-You will implement a script with the following design principles:
-
-- Use `pip` to install packages
-- Import modules inside a Python script
-- Wrap logic in `if __name__ == "__main__"` to support reusability
-- Structure output files with filenames that include timestamps
-- Track dependencies using `pip freeze > requirements.txt`
-
----
-
-### Task 3: Develop and Run Your Script
-
-#### Step 1: Create a script called `generate_log.py`
-
-```python
-from datetime import datetime
-
-log_data = ["User logged in", "User updated profile", "Report exported"]
-filename = f"log_{datetime.now().strftime('%Y%m%d')}.txt"
-
-with open(filename, "w") as file:
-    for entry in log_data:
-        file.write(f"{entry}\n")
-
-print(f"Log written to {filename}")
-```
-
-#### Step 2: Add an API integration using `requests`
-
-```python
-import requests
-
-def fetch_data():
-    response = requests.get("https://jsonplaceholder.typicode.com/posts/1")
-    if response.status_code == 200:
-        return response.json()
-    return {}
-
-if __name__ == "__main__":
-    post = fetch_data()
-    print("Fetched Post Title:", post.get("title", "No title found"))
-```
-
-#### Step 3: Track your dependencies
-
-After installing any packages with `pip install ...`, run:
+To regenerate the dependency list after installing or changing packages, activate the environment and run:
 
 ```bash
 pip freeze > requirements.txt
 ```
 
----
+## Fetch API data and write a log
 
-## Best Practices
+Run the API-to-file automation from the repository root:
 
-- Use clear function names (`fetch_data`, `write_log`) for clarity.
-- Always check file write success with print or logging statements.
-- Avoid hardcoding data—use variables and functions where appropriate.
-- Use virtual environments to isolate dependencies.
-- Wrap script logic in `if __name__ == "__main__"` for script reusability.
+```bash
+python lib/generate_log.py
+```
 
----
+It fetches `https://jsonplaceholder.typicode.com/posts/1`, verifies that the response status is HTTP 200, and writes the response fields and status to `log_YYYYMMDD.txt` in the current directory. A failed request or unexpected response is reported in the terminal and returns a non-zero exit status. The API endpoint and output directory can be changed without editing the script:
 
-## Conclusion
+```bash
+python lib/generate_log.py --url https://jsonplaceholder.typicode.com/posts/2 --output-dir output
+```
 
-After completing this lab, you will:
+The reusable `generate_log(data)` function also accepts a list of strings, validates it, writes one line per entry to the dated file, and returns the output path.
 
-✅ Automate tasks with Python scripting  
-✅ Use external packages from PyPi with pip  
-✅ Track project dependencies with `requirements.txt`  
-✅ Generate structured output files from your script  
-✅ Structure projects for portability and collaboration
+## Manage tasks from the terminal
 
-These scripting and packaging skills are essential for building automation tools and working in modern Python development workflows.
+Add a task; the success message prints its numeric ID:
+
+```bash
+python automation_tool.py add-task "Review the API output"
+```
+
+Complete that task using the printed ID:
+
+```bash
+python automation_tool.py complete-task 1
+```
+
+By default, the CLI reads and writes `tasks.json` in the current directory. Supply an alternate path before the action when desired:
+
+```bash
+python automation_tool.py --storage output/tasks.json add-task "Run checks"
+python automation_tool.py --storage output/tasks.json complete-task 1
+```
+
+The CLI prints a success or not-found/error message and uses an appropriate process exit code. Neither action asks for interactive input.
+
+## Test
+
+Run all repository tests from the project root with the virtual environment activated:
+
+```bash
+pytest
+```
+
+The API tests use mocked responses, so the test suite does not depend on network availability. Running the actual API script does require internet access.
+
+## Git branch and pull request workflow
+
+Create the branch once from an up-to-date `main` if it does not exist yet:
+
+```bash
+git checkout main
+git pull origin main
+git checkout -b feature-automation-tool
+```
+
+If the branch already exists, switch to it rather than creating it again:
+
+```bash
+git checkout feature-automation-tool
+```
+
+In this checkout, `feature-automation-tool` is already the active branch.
+
+Stage, commit, and push the completed work:
+
+```bash
+git add .
+git commit -m "Build Python automation CLI and API logger"
+git push -u origin feature-automation-tool
+```
+
+On GitHub, open a pull request from `feature-automation-tool` into `main`. Review the changes, confirm automated grading/checks run against the latest commit, and merge the pull request into `main`. Then update the local `main` branch:
+
+```bash
+git checkout main
+git pull origin main
+```
+
+If the repository was cloned directly rather than forked, ensure `origin` points to a repository where you have permission to push before pushing or opening the pull request.
