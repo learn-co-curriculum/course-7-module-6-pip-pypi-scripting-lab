@@ -4,6 +4,7 @@ import os
 import pytest
 from datetime import datetime
 from lib.generate_log import generate_log
+from generate_log import generate_log as root_generate_log
 
 @pytest.fixture
 def log_data():
@@ -43,3 +44,13 @@ def test_empty_log_list_creates_empty_file():
         content = file.read()
     assert content == ""
     os.remove(filename)
+
+def test_root_import_uses_current_working_directory(monkeypatch, tmp_path):
+    """The root-level lab import writes the dated file in the process CWD."""
+    monkeypatch.chdir(tmp_path)
+    today = datetime.now().strftime("%Y%m%d")
+
+    filename = root_generate_log(["Root import works"])
+
+    assert filename == f"log_{today}.txt"
+    assert (tmp_path / filename).read_text(encoding="utf-8") == "Root import works\n"

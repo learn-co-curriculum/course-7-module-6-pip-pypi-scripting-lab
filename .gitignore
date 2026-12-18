@@ -1,0 +1,7 @@
+# Local virtual environments and generated automation output.
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+log_*.txt
+tasks.json
