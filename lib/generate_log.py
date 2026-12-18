@@ -14,3 +14,4 @@ with open(filename, "w") as file:
         file.write(f"{entry}\n")
 
 print(f"Log written to {filename}")
+
