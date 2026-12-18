@@ -1,0 +1,17 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Generated logs
+log_*.txt
+
+# OS/editor files
+.DS_Store
+.vscode/
+.idea/
