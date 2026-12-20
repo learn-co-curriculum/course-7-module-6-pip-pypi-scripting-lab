@@ -146,3 +146,26 @@ After completing this lab, you will:
 ✅ Structure projects for portability and collaboration
 
 These scripting and packaging skills are essential for building automation tools and working in modern Python development workflows.
+## Installation and Usage
+
+1. Clone the repository.
+2. Install the dependencies:
+
+   pip install -r requirements.txt
+
+3. Run the automation script:
+
+   python3 lib/generate_log.py
+
+The script uses the Requests library to retrieve data from JSONPlaceholder and saves the post title and body in a dated log file.
+
+## Testing
+
+Run the tests using:
+
+   pytest
+
+## Dependencies
+
+- requests
+- pytest
